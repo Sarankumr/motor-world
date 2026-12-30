@@ -1,0 +1,13 @@
+{
+  "appTitle": "Motor World Driver & Vendor",
+  "login": "Sign In",
+  "logout": "Sign Out",
+  "orders": "Vendor Purchase Orders",
+  "jobs": "Active Workshop Jobs",
+  "dispatch": "Dispatch",
+  "deliver": "Deliver to Bay",
+  "support": "Support & Help",
+  "chatbot": "Driver Assistant",
+  "language": "Language",
+  "sessionExpired": "Session timed out. Please sign in again."
+}

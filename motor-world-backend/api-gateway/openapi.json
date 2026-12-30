@@ -1,0 +1,220 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Motor World White-Label Workshop Platform API",
+    "version": "1.0.0",
+    "description": "Multi-tenant microservices backend (Node.js + Express + PostgreSQL) supporting SUPER_ADMIN -> ADMIN -> STAFF / VENDOR / CUSTOMER workflows, white-label branding, backend-driven Reference Dropdown options, and manual Offer & Credit entries."
+  },
+  "servers": [
+    { "url": "http://localhost:4000", "description": "API Gateway (Local)" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "tags": [
+    { "name": "White-Label & Tenants", "description": "SUPER_ADMIN tenant management & public branding config" },
+    { "name": "Auth & Users", "description": "JWT login, OTP auth, branches, RBAC users" },
+    { "name": "Reference Dropdown", "description": "Backend-driven dropdown options for job references" },
+    { "name": "Workshop Jobs", "description": "Job cards with reference dropdown, manual offer & credit entry" },
+    { "name": "Vendors & POs", "description": "Vendor management and purchase order dispatch/delivery flow" },
+    { "name": "Billing & Payments", "description": "Invoices with offer/credit deduction and payment recording" }
+  ],
+  "paths": {
+    "/api/v1/tenants/public/{slug}": {
+      "get": {
+        "tags": ["White-Label & Tenants"],
+        "security": [],
+        "summary": "Get public white-label branding config by tenant slug",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string", "example": "motor-world" } }],
+        "responses": { "200": { "description": "Tenant branding & feature flags" } }
+      }
+    },
+    "/api/v1/tenants": {
+      "get": {
+        "tags": ["White-Label & Tenants"],
+        "summary": "List all white-label tenants (SUPER_ADMIN only)",
+        "responses": { "200": { "description": "Array of tenants" } }
+      },
+      "post": {
+        "tags": ["White-Label & Tenants"],
+        "summary": "Create a new white-label tenant (SUPER_ADMIN only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["slug", "name", "app_title"],
+                "properties": {
+                  "slug": { "type": "string", "example": "speed-care" },
+                  "name": { "type": "string", "example": "Speed Care Auto" },
+                  "app_title": { "type": "string", "example": "Speed Care" },
+                  "primary_color": { "type": "string", "example": "#13293d" },
+                  "secondary_color": { "type": "string", "example": "#e85d4a" },
+                  "currency_code": { "type": "string", "example": "INR" },
+                  "currency_symbol": { "type": "string", "example": "₹" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created tenant" } }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["Auth & Users"],
+        "security": [],
+        "summary": "Login with email and password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "admin@motorworld.in" },
+                  "password": { "type": "string", "example": "Password@123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "JWT token & user profile" } }
+      }
+    },
+    "/api/v1/auth/otp/request": {
+      "post": {
+        "tags": ["Auth & Users"],
+        "security": [],
+        "summary": "Request a 6-digit login OTP",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["phone"], "properties": { "phone": { "type": "string", "example": "+91 98765 43210" } } } } }
+        },
+        "responses": { "200": { "description": "OTP sent" } }
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "tags": ["Auth & Users"],
+        "security": [],
+        "summary": "Verify OTP and issue JWT",
+        "responses": { "200": { "description": "JWT token & user profile" } }
+      }
+    },
+    "/api/v1/reference-options": {
+      "get": {
+        "tags": ["Reference Dropdown"],
+        "summary": "Get active reference dropdown options (global + tenant)",
+        "responses": { "200": { "description": "List of reference options" } }
+      },
+      "post": {
+        "tags": ["Reference Dropdown"],
+        "summary": "Create a new reference dropdown option (ADMIN / SUPER_ADMIN)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["code", "label"],
+                "properties": {
+                  "code": { "type": "string", "example": "DEALER_REF" },
+                  "label": { "type": "string", "example": "Dealer Referral" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created reference option" } }
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "tags": ["Workshop Jobs"],
+        "summary": "List job cards (scoped by tenant and role)",
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Array of job cards" } }
+      },
+      "post": {
+        "tags": ["Workshop Jobs"],
+        "summary": "Create job card with reference dropdown + manual offer & credit entry",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["customer_name", "customer_phone", "vehicle_registration", "vehicle_make_model", "service_type", "complaint"],
+                "properties": {
+                  "customer_name": { "type": "string" },
+                  "customer_phone": { "type": "string" },
+                  "vehicle_registration": { "type": "string" },
+                  "vehicle_make_model": { "type": "string" },
+                  "service_type": { "type": "string" },
+                  "complaint": { "type": "string" },
+                  "reference_option_id": { "type": "string", "format": "uuid" },
+                  "reference_note": { "type": "string" },
+                  "estimate_amount": { "type": "number", "example": 15000 },
+                  "offer_label": { "type": "string", "example": "Festival Offer" },
+                  "offer_amount": { "type": "number", "example": 1000 },
+                  "credit_reference": { "type": "string", "example": "CR-2026-01" },
+                  "credit_note": { "type": "string", "example": "Manual goodwill credit" },
+                  "credit_amount": { "type": "number", "example": 500 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created job card" } }
+      }
+    },
+    "/api/v1/jobs/{id}/status": {
+      "post": {
+        "tags": ["Workshop Jobs"],
+        "summary": "Transition job card status and record timeline event",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated job card" } }
+      }
+    },
+    "/api/v1/vendors": {
+      "get": { "tags": ["Vendors & POs"], "summary": "List tenant vendors", "responses": { "200": { "description": "Vendors list" } } },
+      "post": { "tags": ["Vendors & POs"], "summary": "Create vendor (ADMIN)", "responses": { "201": { "description": "Created vendor" } } }
+    },
+    "/api/v1/purchase-orders": {
+      "get": { "tags": ["Vendors & POs"], "summary": "List purchase orders (VENDOR sees own POs)", "responses": { "200": { "description": "Purchase orders list" } } }
+    },
+    "/api/v1/purchase-orders/{id}/status": {
+      "post": {
+        "tags": ["Vendors & POs"],
+        "summary": "Update PO status (CONFIRMED, DISPATCHED, DELIVERED_TO_BAY, INVOICED, PAID)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated PO" } }
+      }
+    },
+    "/api/v1/invoices/from-job/{jobId}": {
+      "post": {
+        "tags": ["Billing & Payments"],
+        "summary": "Generate invoice deducting manual offer_amount and credit_amount before tax",
+        "parameters": [{ "name": "jobId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "201": { "description": "Generated invoice" } }
+      }
+    },
+    "/api/v1/payments": {
+      "post": {
+        "tags": ["Billing & Payments"],
+        "summary": "Record payment against an invoice",
+        "responses": { "201": { "description": "Recorded payment" } }
+      }
+    }
+  }
+}

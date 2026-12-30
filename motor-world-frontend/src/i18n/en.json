@@ -1,0 +1,18 @@
+{
+  "appTitle": "Motor World",
+  "login": "Sign In",
+  "logout": "Sign Out",
+  "email": "Email",
+  "password": "Password",
+  "jobs": "Job Cards",
+  "newJob": "New Job Card",
+  "reference": "Reference",
+  "offer": "Manual Offer",
+  "credit": "Manual Credit",
+  "support": "Customer Support",
+  "help": "Help Center",
+  "chatbot": "Assistant",
+  "chatbotPlaceholder": "Ask about your job card, estimate, or invoice...",
+  "language": "Language",
+  "sessionExpired": "Session timed out. Please sign in again."
+}

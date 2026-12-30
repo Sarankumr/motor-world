@@ -1,0 +1,26 @@
+{
+  "name": "motor-world-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "White-label multi-tenant workshop microservices backend (Node.js + Express + PostgreSQL + Swagger)",
+  "scripts": {
+    "start:gateway": "node api-gateway/index.js",
+    "start:tenant-auth": "node services/tenant-auth-service/index.js",
+    "start:workshop": "node services/workshop-service/index.js",
+    "start:vendor-billing": "node services/vendor-billing-service/index.js",
+    "start:all": "concurrently \"npm:start:tenant-auth\" \"npm:start:workshop\" \"npm:start:vendor-billing\" \"npm:start:gateway\""
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "http-proxy-middleware": "^3.0.3",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

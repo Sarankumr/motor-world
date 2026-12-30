@@ -1,0 +1,88 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: motor-world-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: motor_world
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d motor_world"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  tenant-auth-service:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install --omit=dev && node services/tenant-auth-service/index.js"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/motor_world
+      TENANT_AUTH_PORT: 4001
+      JWT_SECRET: dev-change-me-in-production-secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4001:4001"
+
+  workshop-service:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install --omit=dev && node services/workshop-service/index.js"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/motor_world
+      WORKSHOP_PORT: 4002
+      JWT_SECRET: dev-change-me-in-production-secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4002:4002"
+
+  vendor-billing-service:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install --omit=dev && node services/vendor-billing-service/index.js"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/motor_world
+      VENDOR_BILLING_PORT: 4003
+      JWT_SECRET: dev-change-me-in-production-secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4003:4003"
+
+  api-gateway:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install --omit=dev && node api-gateway/index.js"
+    environment:
+      GATEWAY_PORT: 4000
+      TENANT_AUTH_URL: http://tenant-auth-service:4001
+      WORKSHOP_URL: http://workshop-service:4002
+      VENDOR_BILLING_URL: http://vendor-billing-service:4003
+    depends_on:
+      - tenant-auth-service
+      - workshop-service
+      - vendor-billing-service
+    ports:
+      - "4000:4000"
+
+volumes:
+  pgdata:

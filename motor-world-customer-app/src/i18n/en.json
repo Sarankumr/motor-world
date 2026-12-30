@@ -1,0 +1,14 @@
+{
+  "appTitle": "Motor World Customer",
+  "login": "Sign In",
+  "logout": "Sign Out",
+  "tabJobs": "My Jobs",
+  "tabBook": "Book",
+  "tabInvoices": "Invoices",
+  "tabSupport": "Support",
+  "reference": "Reference",
+  "offer": "Manual Offer",
+  "credit": "Manual Credit",
+  "language": "Language",
+  "supportTitle": "Customer Support & Help"
+}
